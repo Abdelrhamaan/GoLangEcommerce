@@ -10,7 +10,7 @@ services:
     # 2. Name the running container for easy command line monitoring
     container_name: ecommerce_dev_server
 
-    # 3. Map container port 8080 to localhost port 8080 on your machine
+    # 3. Map container port 9000 to localhost port 9000 on your machine
     ports:
       - "9000:9000"
     
@@ -26,7 +26,39 @@ services:
     environment:
       - PORT=9000
       - ENV=development
+    
+    # Load all DB_* and system environment variables directly
+    env_file:
+      - configs/.env.local
 
     # 6. Allocate interactive TTY capabilities for clean terminal logging
     tty: true
     stdin_open: true
+
+    # Ensure web starts only when the postgres container is healthy
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db: 
+    image: postgres:17-alpine
+    container_name: ecommerce-postgres
+    # Load user, password, and db directly from configs/.env.local
+    env_file:
+      - configs/.env.local
+    
+    # Simple, highly reliable postgres healthcheck using standard utilities
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+    ports:
+      - "5432:5432"
+    
+    volumes: 
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

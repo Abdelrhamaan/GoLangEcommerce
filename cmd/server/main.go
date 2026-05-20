@@ -10,19 +10,24 @@ import (
 	"time"
 
 	"Ecommerce/internal/app"
+	"Ecommerce/internal/shared/database"
 )
 
 func main() {
 	log.Println("Initializing development server...")
 
-	// 1. Instantiate an isolated, private URL multiplexer (Router)
+	// 1. Establish connections to external infrastructure (Postgres Database via GORM)
+	db := database.ConnectPostgres()
+	_ = db // Keep reference to database connection pool for repository layers
+
+	// 2. Instantiate an isolated, private URL multiplexer (Router)
 	// We avoid http.DefaultServeMux to ensure code isolation and prevent security vulnerabilities.
 	mux := http.NewServeMux()
 
-	// 2. Register application routes on our multiplexer
+	// 3. Register application routes on our multiplexer
 	app.RegisterRoutes(mux)
 
-	// 3. Define our custom HTTP server settings to avoid resource leaks (Slowloris attacks)
+	// 4. Define our custom HTTP server settings to avoid resource leaks (Slowloris attacks)
 	server := &http.Server{
 		Addr:         ":9000",           // Host port string (listens on all network adapters inside the container)
 		Handler:      mux,               // Route multiplexer
@@ -31,7 +36,7 @@ func main() {
 		IdleTimeout:  120 * time.Second, // Max time a keep-alive connection will stay open
 	}
 
-	// 4. Implement advanced GRACEFUL SHUTDOWN
+	// 5. Implement advanced GRACEFUL SHUTDOWN
 	// Create a channel that listens for termination signals from the Operating System or Docker Compose (SIGINT, SIGTERM)
 	shutdownChan := make(chan os.Signal, 1)
 	signal.Notify(shutdownChan, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
@@ -46,7 +51,7 @@ func main() {
 		}
 	}()
 
-	// 5. Block the execution flow here until we receive a termination signal
+	// 6. Block the execution flow here until we receive a termination signal
 	sig := <-shutdownChan
 	log.Printf("Received termination signal [%s]. Shutting down server gracefully...\n", sig)
 
