@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  web:
+    # 1. Point the build context to the root and use the development Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    
+    # 2. Name the running container for easy command line monitoring
+    container_name: ecommerce_dev_server
+
+    # 3. Map container port 8080 to localhost port 8080 on your machine
+    ports:
+      - "9000:9000"
+    
+    # 4. Synchronize host filesystem modifications into the container (Hot reloading)
+    volumes:
+      # Mount your host root directory into /app inside the container
+      - .:/app
+      # Create an anonymous volume for /app/tmp. This prevents compiler output binary
+      # files written inside the container from syncing back and cluttering your host's files.
+      - /app/tmp
+
+    # 5. Set key environment variables
+    environment:
+      - PORT=9000
+      - ENV=development
+
+    # 6. Allocate interactive TTY capabilities for clean terminal logging
+    tty: true
+    stdin_open: true

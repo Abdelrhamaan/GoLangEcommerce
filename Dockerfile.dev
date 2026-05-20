@@ -1,0 +1,29 @@
+# 1. Start from the official lightweight Go Alpine base image
+FROM golang:1.26-alpine
+
+# 2. Install essential system build dependencies
+# git is needed by Go to pull modules; build-base is for GCC compilation if CGO is needed
+RUN apk add --no-cache git build-base
+
+# 3. Create and set the primary application directory inside the container
+WORKDIR /app
+
+# 4. Install the absolute latest version of the Air hot-reloading tool
+RUN go install github.com/air-verse/air@latest
+
+# 5. Copy the module definition files first to optimize Docker layer caching
+COPY go.mod ./
+# Copy go.sum if you have dependencies; if not, go mod download will run fine with just go.mod
+COPY go.sum* ./
+
+# 6. Pre-download Go module dependencies to speed up container build cycles
+RUN go mod download
+
+# 7. Copy the rest of your local filesystem source code into the container workdir
+COPY . .
+
+# 8. Declare port 8080 as exposed outside the container network
+EXPOSE 9000
+
+# 9. Set the default startup command to launch Air using our config file
+CMD ["air", "-c", ".air.toml"]

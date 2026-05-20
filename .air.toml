@@ -1,0 +1,37 @@
+# Main root configurations
+root = "."
+test_dir = ""
+tmp_dir = "tmp"
+
+[build]
+  # The shell command to execute to build the Go binary
+  cmd = "go build -o ./tmp/main ./cmd/server/main.go"
+  
+  # The compiled binary path we want to run
+  bin = "./tmp/main"
+  
+  # The argument parameters to pass to the binary when running (if any)
+  args_bin = []
+  
+  # How long to wait (in milliseconds) before rebuilding after file changes are detected
+  # High values prevent double-recompiles on fast consecutive saves
+  delay = 800
+  
+  # Watch for modifications to these file extensions
+  include_ext = ["go", "tpl", "html", "toml", "yaml"]
+  
+  # Completely ignore modifications in these directories (prevents infinite loop rebuilds!)
+  exclude_dir = ["assets", "tmp", "vendor", ".git"]
+  
+  # Stop rebuilding immediately if a compilation error is encountered
+  stop_on_error = true
+  
+  # Show only the primary application output log, hiding helper daemon updates
+  main_only = true
+
+[color]
+  # Make the terminal output look beautiful and easy to read
+  main = "magenta"
+  watcher = "cyan"
+  build = "yellow"
+  runner = "green"
